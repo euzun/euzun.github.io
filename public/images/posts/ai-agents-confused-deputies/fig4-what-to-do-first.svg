@@ -1,0 +1,49 @@
+<svg viewBox="12 44 736 648" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Decision flow: avoid listening on a port or require a login, replace the shell with narrow tools, sandbox what is left, and ask for approval only when an action cannot be undone.">
+<style>
+  .svg-label{font-family:'Inter','Optima','Gill Sans',sans-serif;}
+</style>
+  <defs>
+    <marker id="m-9a9484" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 Z" fill="#9a9484"/></marker>
+  </defs>
+  <path d="M270 96H140V158" fill="none" stroke="#9a9484" stroke-width="1.5" marker-end="url(#m-9a9484)"/>
+  <path d="M490 96H620V158" fill="none" stroke="#9a9484" stroke-width="1.5" marker-end="url(#m-9a9484)"/>
+  <path d="M140 248V272H340V294" fill="none" stroke="#9a9484" stroke-width="1.5" marker-end="url(#m-9a9484)"/>
+  <path d="M620 248V272H420V294" fill="none" stroke="#9a9484" stroke-width="1.5" marker-end="url(#m-9a9484)"/>
+  <path d="M380 352V382" fill="none" stroke="#9a9484" stroke-width="1.5" marker-end="url(#m-9a9484)"/>
+  <path d="M380 456V486" fill="none" stroke="#9a9484" stroke-width="1.5" marker-end="url(#m-9a9484)"/>
+  <path d="M270 528H140V590" fill="none" stroke="#9a9484" stroke-width="1.5" marker-end="url(#m-9a9484)"/>
+  <path d="M490 528H620V590" fill="none" stroke="#9a9484" stroke-width="1.5" marker-end="url(#m-9a9484)"/>
+  <polygon points="270,96 380,56 490,96 380,136" fill="#fff" stroke="#8a6d1f" stroke-width="1.4"/>
+  <text x="380" y="100" class="svg-label" font-size="13" fill="#8a6d1f" font-weight="600" text-anchor="middle">Must it listen?</text>
+  <text x="205" y="88" class="svg-label" font-size="11.5" fill="#6b6b6b" text-anchor="middle">no</text>
+  <text x="555" y="88" class="svg-label" font-size="11.5" fill="#6b6b6b" text-anchor="middle">yes</text>
+  <rect x="24" y="160" width="232" height="88" rx="9" fill="#fff" stroke="#cfcabb" stroke-width="1.2"/>
+  <text x="140" y="184" class="svg-label" font-size="13" fill="#1a1a1a" font-weight="600" text-anchor="middle">1. Don’t listen at all</text>
+  <text x="140" y="202" class="svg-label" font-size="11.5" fill="#6b6b6b" text-anchor="middle">agent and tool on one machine</text>
+  <text x="140" y="218" class="svg-label" font-size="11.5" fill="#6b6b6b" text-anchor="middle">can use stdio, so there is</text>
+  <text x="140" y="234" class="svg-label" font-size="11.5" fill="#6b6b6b" text-anchor="middle">no port to reach</text>
+  <rect x="504" y="160" width="232" height="88" rx="9" fill="#fff" stroke="#cfcabb" stroke-width="1.2"/>
+  <text x="620" y="184" class="svg-label" font-size="13" fill="#1a1a1a" font-weight="600" text-anchor="middle">2. Require a login</text>
+  <text x="620" y="202" class="svg-label" font-size="11.5" fill="#6b6b6b" text-anchor="middle">new secret at each launch,</text>
+  <text x="620" y="218" class="svg-label" font-size="11.5" fill="#6b6b6b" text-anchor="middle">checked on every route; reject</text>
+  <text x="620" y="234" class="svg-label" font-size="11.5" fill="#6b6b6b" text-anchor="middle">unknown Host and Origin</text>
+  <rect x="192" y="296" width="376" height="56" rx="9" fill="#fff" stroke="#cfcabb" stroke-width="1.2"/>
+  <text x="380" y="320" class="svg-label" font-size="13" fill="#1a1a1a" font-weight="600" text-anchor="middle">3. Replace the shell with narrow tools</text>
+  <text x="380" y="338" class="svg-label" font-size="11.5" fill="#6b6b6b" text-anchor="middle">a few named actions are easier to limit than any string</text>
+  <rect x="192" y="384" width="376" height="72" rx="9" fill="#e4f0e6" stroke="#2f5d3a" stroke-width="1.8"/>
+  <text x="380" y="408" class="svg-label" font-size="13" fill="#2f5d3a" font-weight="600" text-anchor="middle">4. Sandbox what is left</text>
+  <text x="380" y="426" class="svg-label" font-size="11.5" fill="#6b6b6b" text-anchor="middle">low-privilege account, limited folders and network</text>
+  <text x="380" y="442" class="svg-label" font-size="11.5" fill="#6b6b6b" text-anchor="middle">it still works when nobody is watching</text>
+  <polygon points="270,528 380,488 490,528 380,568" fill="#fff" stroke="#8a6d1f" stroke-width="1.4"/>
+  <text x="380" y="532" class="svg-label" font-size="13" fill="#8a6d1f" font-weight="600" text-anchor="middle">Can you undo it?</text>
+  <text x="205" y="520" class="svg-label" font-size="11.5" fill="#6b6b6b" text-anchor="middle">yes</text>
+  <text x="555" y="520" class="svg-label" font-size="11.5" fill="#6b6b6b" text-anchor="middle">no</text>
+  <rect x="24" y="592" width="232" height="88" rx="9" fill="#fff" stroke="#cfcabb" stroke-width="1.2"/>
+  <text x="140" y="632" class="svg-label" font-size="13" fill="#1a1a1a" font-weight="600" text-anchor="middle">Let it run</text>
+  <text x="140" y="650" class="svg-label" font-size="11.5" fill="#6b6b6b" text-anchor="middle">inside the sandbox</text>
+  <rect x="504" y="592" width="232" height="88" rx="9" fill="#fff" stroke="#cfcabb" stroke-width="1.2"/>
+  <text x="620" y="616" class="svg-label" font-size="13" fill="#1a1a1a" font-weight="600" text-anchor="middle">5. Ask for approval</text>
+  <text x="620" y="634" class="svg-label" font-size="11.5" fill="#6b6b6b" text-anchor="middle">payments, deletion, publishing:</text>
+  <text x="620" y="650" class="svg-label" font-size="11.5" fill="#6b6b6b" text-anchor="middle">issued outside the agent,</text>
+  <text x="620" y="666" class="svg-label" font-size="11.5" fill="#6b6b6b" text-anchor="middle">for one exact call, once</text>
+</svg>

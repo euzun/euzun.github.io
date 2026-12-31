@@ -1,0 +1,57 @@
+<svg viewBox="12 52 744 620" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A one-action token that is issued automatically lets the tricked agent run the order. When a person or a policy decides, the token is refused and nothing runs.">
+<style>
+  .svg-label{font-family:'Inter','Optima','Gill Sans',sans-serif;}
+</style>
+  <defs>
+    <marker id="m-7c2d2d" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 Z" fill="#7c2d2d"/></marker>
+    <marker id="m-2f5d3a" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 Z" fill="#2f5d3a"/></marker>
+  </defs>
+  <rect x="24" y="248" width="720" height="216" rx="9" fill="none" stroke="#cfcabb" stroke-width="1.2"/>
+  <rect x="24" y="480" width="720" height="180" rx="9" fill="none" stroke="#cfcabb" stroke-width="1.2"/>
+  <line x1="100" x2="100" y1="104" y2="172" stroke="#cfcabb" stroke-dasharray="4 4"/>
+  <line x1="290" x2="290" y1="104" y2="660" stroke="#cfcabb" stroke-dasharray="4 4"/>
+  <line x1="480" x2="480" y1="104" y2="660" stroke="#cfcabb" stroke-dasharray="4 4"/>
+  <line x1="668" x2="668" y1="104" y2="660" stroke="#cfcabb" stroke-dasharray="4 4"/>
+  <rect x="24" y="64" width="152" height="40" rx="9" fill="#faf2f2" stroke="#7c2d2d" stroke-width="1.8"/>
+  <text x="100" y="88" class="svg-label" font-size="13" fill="#7c2d2d" font-weight="600" text-anchor="middle">Attacker</text>
+  <rect x="214" y="64" width="152" height="40" rx="9" fill="#fff" stroke="#cfcabb" stroke-width="1.2"/>
+  <text x="290" y="88" class="svg-label" font-size="13" fill="#1a1a1a" font-weight="600" text-anchor="middle">Your AI agent</text>
+  <rect x="404" y="64" width="152" height="40" rx="9" fill="#fff" stroke="#cfcabb" stroke-width="1.2"/>
+  <text x="480" y="88" class="svg-label" font-size="13" fill="#1a1a1a" font-weight="600" text-anchor="middle">Token issuer</text>
+  <rect x="592" y="64" width="152" height="40" rx="9" fill="#fff" stroke="#cfcabb" stroke-width="1.2"/>
+  <text x="668" y="88" class="svg-label" font-size="13" fill="#1a1a1a" font-weight="600" text-anchor="middle">Tool server</text>
+  <path d="M100 152H288" fill="none" stroke="#7c2d2d" stroke-width="1.5" marker-end="url(#m-7c2d2d)"/>
+  <text x="195" y="142" class="svg-label" font-size="11.5" fill="#1a1a1a" text-anchor="middle">1. order hidden in a page</text>
+  <rect x="188" y="172" width="204" height="56" rx="9" fill="#faf2f2" stroke="#7c2d2d" stroke-width="1.8"/>
+  <text x="290" y="196" class="svg-label" font-size="13" fill="#7c2d2d" font-weight="600" text-anchor="middle">The attack happens here</text>
+  <text x="290" y="214" class="svg-label" font-size="11.5" fill="#6b6b6b" text-anchor="middle">the agent obeys the hidden order</text>
+  <text x="40" y="276" class="svg-label" font-size="13" fill="#1a1a1a" font-weight="600">JIT, issued</text>
+  <text x="40" y="294" class="svg-label" font-size="13" fill="#1a1a1a" font-weight="600">automatically</text>
+  <text x="40" y="320" class="svg-label" font-size="11.5" fill="#6b6b6b">What it lacks:</text>
+  <text x="40" y="336" class="svg-label" font-size="11.5" fill="#6b6b6b">a check on whether</text>
+  <text x="40" y="352" class="svg-label" font-size="11.5" fill="#6b6b6b">you wanted this</text>
+  <path d="M290 288H478" fill="none" stroke="#7c2d2d" stroke-width="1.5" marker-end="url(#m-7c2d2d)"/>
+  <text x="385" y="278" class="svg-label" font-size="11.5" fill="#1a1a1a" text-anchor="middle">2. asks for a token</text>
+  <rect x="392" y="304" width="176" height="48" rx="9" fill="#fff" stroke="#7c2d2d" stroke-width="1.8" stroke-dasharray="4 4"/>
+  <text x="480" y="324" class="svg-label" font-size="13" fill="#1a1a1a" font-weight="600" text-anchor="middle">Says yes every time</text>
+  <text x="480" y="342" class="svg-label" font-size="11.5" fill="#6b6b6b" text-anchor="middle">nobody decides</text>
+  <path d="M480 380H292" fill="none" stroke="#7c2d2d" stroke-width="1.5" marker-end="url(#m-7c2d2d)"/>
+  <text x="385" y="370" class="svg-label" font-size="11.5" fill="#1a1a1a" text-anchor="middle">3. valid one-use token</text>
+  <path d="M290 412H666" fill="none" stroke="#7c2d2d" stroke-width="1.5" marker-end="url(#m-7c2d2d)"/>
+  <text x="385" y="402" class="svg-label" font-size="11.5" fill="#1a1a1a" text-anchor="middle">4. order + token</text>
+  <rect x="600" y="420" width="136" height="36" rx="9" fill="#faf2f2" stroke="#7c2d2d" stroke-width="1.8"/>
+  <text x="668" y="442" class="svg-label" font-size="13" fill="#7c2d2d" font-weight="600" text-anchor="middle">The order runs</text>
+  <text x="40" y="508" class="svg-label" font-size="13" fill="#1a1a1a" font-weight="600">JIT, with an</text>
+  <text x="40" y="526" class="svg-label" font-size="13" fill="#1a1a1a" font-weight="600">outside decision</text>
+  <text x="40" y="552" class="svg-label" font-size="11.5" fill="#6b6b6b">The agent can ask,</text>
+  <text x="40" y="568" class="svg-label" font-size="11.5" fill="#6b6b6b">but can’t answer</text>
+  <path d="M290 520H478" fill="none" stroke="#7c2d2d" stroke-width="1.5" marker-end="url(#m-7c2d2d)"/>
+  <text x="385" y="510" class="svg-label" font-size="11.5" fill="#1a1a1a" text-anchor="middle">2. asks for a token</text>
+  <rect x="376" y="536" width="208" height="48" rx="9" fill="#e4f0e6" stroke="#2f5d3a" stroke-width="1.8"/>
+  <text x="480" y="556" class="svg-label" font-size="13" fill="#2f5d3a" font-weight="600" text-anchor="middle">A person or policy decides</text>
+  <text x="480" y="574" class="svg-label" font-size="11.5" fill="#6b6b6b" text-anchor="middle">did you want this? no</text>
+  <path d="M480 620H292" fill="none" stroke="#2f5d3a" stroke-width="1.5" marker-end="url(#m-2f5d3a)"/>
+  <text x="385" y="610" class="svg-label" font-size="11.5" fill="#1a1a1a" text-anchor="middle">3. refused, no token</text>
+  <rect x="600" y="604" width="136" height="36" rx="9" fill="#e4f0e6" stroke="#2f5d3a" stroke-width="1.8"/>
+  <text x="668" y="626" class="svg-label" font-size="13" fill="#2f5d3a" font-weight="600" text-anchor="middle">Nothing runs</text>
+</svg>

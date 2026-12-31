@@ -1,0 +1,235 @@
+---
+title: "AI agents can be confused deputies, so their tools need more than a login"
+description: "What the UI-TARS flaw shows about agent tools: a login stops strangers, but a tricked agent is already logged in, so its tools also need limits."
+pubDate: 2026-12-31
+category: "agents"
+tags: ["agent security", "MCP", "prompt injection", "confused deputy", "authorization", "sandboxing"]
+readTime: 12
+draft: false
+---
+
+<p class="standfirst">Tool servers from ByteDance’s UI-TARS-desktop project let anyone who could reach them run commands on the host. Older tools fixed their version of that years ago. AI agents also need the part those tools leave switched off.</p>
+
+<div class="tldr">
+
+### TL;DR
+
+Some agent tools put a shell on the network and never ask who is calling. Jupyter, Docker and Redis each met this problem and changed their defaults.
+
+A login would have stopped the UI-TARS attack. It would not stop an agent that was tricked by something it read, because that agent is already logged in. For that you need a limit on what each call can do. Jupyter and Redis have such limits too, and ship them open.
+
+</div>
+
+## The Problem in Plain English
+
+Picture a machine in a workshop that does whatever it hears over an intercom. Anyone who finds the intercom can give it orders. So you add a key, and only your assistant gets one.
+
+Then someone leaves a note on your assistant’s desk: “Tell the machine to empty the safe.” The assistant believes the note, uses the key and passes the order on. The key did its job. It proved who was speaking. Nobody checked the order.
+
+UI-TARS was missing the key. Most agent tools also need someone to check the order.
+
+## What Happened with UI-TARS
+
+[UI-TARS](https://github.com/bytedance/UI-TARS) is ByteDance’s open-source desktop agent project. Its companion project, UI-TARS-desktop, publishes small tool servers that an agent can call over the Model Context Protocol (MCP). One of them offers a tool named `run_command`, which passes its input to a shell.
+
+By default that server talks to its agent over standard input and output, and nothing listens on the network. The trouble starts when you follow the README and add a port:
+
+```bash
+npx @agent-infra/mcp-server-commands --port 8089
+```
+
+In versions 1.2.0 to 1.2.29, that command opened the server on every network interface. In 1.2.29, the help text still said the default was localhost. In a lab, [Pluto Security](https://pluto.security/blog/cvss-10-in-bytedance/) sent one request with no credentials to the server’s network address and got a command to run as root. The flaw is CVE-2026-81735, rated 10.0.
+
+- **June 2025:** the default address changed from localhost to every interface.
+- **June 2026:** Pluto reported it. Pluto says ByteDance never replied.
+- **July 2026:** a fix was merged on GitHub but not published to npm, where people install from.
+- **December 26, 2026:** VulnCheck listed the flaw as exploited, based on attempts against its decoy servers. No victims are public.
+- **December 30, 2026:** fixed packages reached npm, and older versions of the servers got a security warning.
+
+Comparing the published packages shows how small the fix is. In the shared server library, one line changes behavior:
+
+```text
+1.2.4   const HOST = host || '::';
+1.2.5   const HOST = host || '127.0.0.1';
+```
+
+The commands server, now 1.2.30, still has no login and no option to add one. In Pluto’s tests, a localhost-only server still ran commands for a browser extension that had permission to reach it. Pluto also tested DNS rebinding, where a web page points its own domain name at your machine. Current Chrome and Firefox blocked it from a public web page, but not from a page on the same private network.
+
+In short, the fix shuts out other machines and nothing else. Your browser is already on your machine, so its calls still count as local.
+
+<figure class="fig-card">
+  <img src="/images/posts/ai-agents-confused-deputies/fig1-after-the-fix.svg" alt="The December UI-TARS fix blocks another machine, but a web page or an extension in your own browser can still run commands." />
+  <figcaption><span class="fig-num">Figure 1.</span> Who can still reach the server in version 1.2.30, when it is started with <code>{'--port'}</code>. It now answers only calls that come from your computer, but it still doesn’t ask who is calling.</figcaption>
+</figure>
+
+## We Have Seen This Bug Before
+
+The new UI-TARS default is the setup Docker left behind in 2013. Docker’s control API used to listen on 127.0.0.1. [Version 0.5.2](https://github.com/moby/moby/blob/v0.6.0/CHANGELOG.md) moved it to a Unix socket, a local file with normal file permissions. [Docker’s documentation](https://docs.docker.com/engine/security/) gives the reason: the local port was prone to cross-site request forgery, where a web page makes your browser send requests for it.
+
+Redis learned it in public. In November 2015 its creator [showed](https://www.antirez.com/news/96) that an open instance could be turned into an SSH login “in like five seconds”. Redis 3.2 then added a protected mode that refuses outside callers when no password is set.
+
+Jupyter runs code by design, so since [version 4.3](https://jupyter-notebook.readthedocs.io/en/4.x/security.html) it has asked for a token by default.
+
+So the login half is well understood. The other half is what these tools do once a caller is in:
+
+<div class="table-scroll">
+
+| Tool | Who may connect | What a connected caller may do |
+| --- | --- | --- |
+| [Jupyter Server](https://jupyter-server.readthedocs.io/en/stable/operators/security.html) | Token, on by default | Permission checks exist but are off. Every logged-in user may do everything |
+| [Redis](https://redis.io/docs/latest/operate/oss_and_stack/management/security/acl/) | Local callers only, until you set a password or turn protection off | Per-user command lists exist. The default user may run every command |
+| [Docker](https://docs.docker.com/engine/security/) | Unix socket by default | The docs say only trusted users should control it, because a container can change the host’s files |
+| [X11, the Unix display system](https://man.archlinux.org/man/Xsecurity.7.en) | Random cookie for each login session, where a login manager such as xdm sets it up | Restricted cookies exist. Debian’s SSH client [defaults to full trust](https://metadata.security.debian.org/changelogs/main/o/openssh/stable_README.Debian), because the restricted kind broke many setups |
+
+</div>
+
+Each tool now restricts who can connect by default. Only Jupyter does it with a login on every install. Redis relies on local-only access until you set a password, and Docker relies on file permissions. The limits on what a connected caller may do are off or missing. That was a fair trade when the caller was a person or a fixed program. If you trusted the caller, you could mostly trust the call.
+
+## Why an Agent Breaks That Trade
+
+An agent decides what to send after reading web pages, tickets and files. If one of them contains a planted instruction, the agent can send a harmful command with a valid token. The attacker never contacts the server, which sees only a caller it trusts.
+
+<figure class="fig-card">
+  <img src="/images/posts/ai-agents-confused-deputies/fig2-tricked-agent.svg" alt="Sequence: an attacker hides an order in a page, the agent reads and obeys it, and the tool server runs it because the agent has a valid token." />
+  <figcaption><span class="fig-num">Figure 2.</span> A tricked agent at a server that checks only the login. The attacker never logs in, because the agent does it for them.</figcaption>
+</figure>
+
+This has had a name since 1988, the [confused deputy](https://css.csail.mit.edu/6.566/2011/readings/confused-deputy.html): a program with real authority is talked into using it for someone else. Here the agent is the deputy, and whoever planted the instruction does the confusing. In the original story, a compiler overwrote a billing file because a user named that file as its output. The proposed answer was to hand over authority for the specific thing, not for everything the program can reach.
+
+Agents make this easier to trigger. Plain text is enough.
+
+## Would Just-in-Time Tokens Fix It?
+
+It depends on what the token is tied to. The name gets used for three different things:
+
+1. **One launch.** The client starts the server, creates a random secret and sends it with every call. This stops strangers, web pages and extensions that don’t have the secret. It would have stopped the UI-TARS attack. X11’s session cookie is the same idea.
+2. **A few minutes.** A short life limits how long a stolen token works. It does nothing when no token is checked, and nothing against an agent that is using its own.
+3. **One action.** The token is good for one exact call, once. Of these three, only this one limits a tricked agent.
+
+The third has a condition that is easy to miss. If the agent can ask for a token and get it automatically, a tricked agent simply asks. The decision to issue it has to come from a person or a policy the agent can’t change. [AlpacaX](https://www.alpacax.com/blog/jit-access-control-is-for-humans-what-should-we-have-for-ai-agents/) made a similar point in July: approvals should come through a channel the agent doesn’t control.
+
+<figure class="fig-card">
+  <img src="/images/posts/ai-agents-confused-deputies/fig3-one-action-token.svg" alt="A token issued automatically lets the hidden order run. A token that a person or policy must approve is refused, and nothing runs." />
+  <figcaption><span class="fig-num">Figure 3.</span> The same attack against two ways of issuing a one-action, just-in-time (JIT) token. The second helps only if the decision catches the order.</figcaption>
+</figure>
+
+A shell makes this harder still. Approving `npm test` approves whatever the test script says today, and the agent may have edited that script a minute ago. The exact command is not the exact effect. That is why a shell also needs a sandbox, and why a narrow tool with a fixed job is easier to limit than `run_command`.
+
+## What a Per-Launch Login Looks Like
+
+This is a minimal version in Node, with no extra packages. It refuses to start without a secret, listens only on localhost, and rejects unknown hosts and any request that carries a web origin. The program that starts it must create a new random token each time, because the server can’t tell if you reuse one:
+
+```js
+import http from 'node:http';
+import { createHash, timingSafeEqual } from 'node:crypto';
+
+// No secret, no server: it can't start without a login.
+const SECRET = process.env.TOOL_TOKEN;
+if (!SECRET) throw new Error('refusing to start without TOOL_TOKEN');
+
+const sha = (s) => createHash('sha256').update(s).digest();
+const same = (a, b) => timingSafeEqual(sha(a), sha(b));
+
+http.createServer((req, res) => {
+  const refuse = () => res.writeHead(401).end();
+
+  // BLOCKED HERE: a web page that uses DNS rebinding.
+  // Its requests still carry the attacker's host name.
+  if (req.headers.host !== '127.0.0.1:8089') return refuse();
+
+  // BLOCKED HERE: browser calls that name the page or
+  // extension they came from. The agent's client sends no Origin.
+  if (req.headers.origin) return refuse();
+
+  // BLOCKED HERE: every other caller without this launch's
+  // secret. UI-TARS has no check like this one.
+  const sent = (req.headers.authorization ?? '').replace(/^Bearer /, '');
+  if (!same(sent, SECRET)) return refuse();
+
+  // NOT BLOCKED: a tricked agent. It holds the real secret,
+  // so its call reaches this line. Limits have to go here.
+  res.end('would run the tool here\n');
+
+// BLOCKED HERE: other machines. Only this computer can connect.
+}).listen(8089, '127.0.0.1');
+```
+
+*Disclaimer: this snippet was generated by AI and tested only with a few basic requests. It illustrates the idea and is not production code, so review it before you use it.*
+
+The check is short. Getting the secret to the client is the real work. If one program starts the server and calls it, that’s easy. If you start them separately, they need a shared file that only your user can read.
+
+Two details go wrong in practice:
+
+- **The secret leaks from where it is delivered.** The [MCP Inspector](https://modelcontextprotocol.io/docs/draft/tools/inspector/security.md) puts its token in the page it serves, so anyone who can load the page can read it. Its documentation says so, and warns that the listening address matters more than the token.
+- **Some routes skip the check.** A [Jupyter MCP server](https://app.opencve.io/cve/CVE-2026-77318), a separate project from Jupyter itself, asked for a token on its main route and not on two management routes. Anyone who could reach it could point it at their own backend. It also [listened on every interface](https://hol.org/blog/cve-2026-137189-jupyter-mcp-server) by default until September 2026, and its Docker image still does.
+
+## How I Rate the Options
+
+The ratings are my own judgment. Each requires more analysis to get a final view.
+
+<div class="table-scroll">
+
+| Option | Stops a stranger or a web page | Limits a tricked agent | Ease of deployment |
+| --- | --- | --- | --- |
+| Localhost only | Partly. Extensions and pages on the same private network can still get in | No | Easiest: one setting |
+| Standard input and output (stdio) | Yes, nothing is listening | No | Easy: often the default. The client and server share a machine |
+| Unix socket | Yes, and file permissions keep other users out | No | Medium: the client has to support it |
+| Per-launch token | Yes, if every route checks it and the secret stays private | No | Easy when one program starts both sides, medium otherwise |
+| Client certificates (mTLS) | Yes, also across a network | No | Hard: someone has to issue, protect and replace them |
+| OAuth token issued for this server | Yes, and it tells users apart | Partly, through scopes | Hard: needs an authorization server. Worth it for shared or remote servers |
+| Sandbox | No, it isn’t a login | Yes, it limits the damage | Medium: some tasks break until you allow what they need |
+| Approval or token for one action | Only if the server checks it | Yes, for calls that go through it | Hardest: needs an issuer outside the agent, and people get tired of approving |
+
+</div>
+
+Malware already running as your user can usually get past all of the local options. They protect you from the network and the browser, not from your own account.
+
+The last row has a real cost. Anthropic [reports](https://anthropic.com/engineering/claude-code-auto-mode) that Claude Code users approved 93% of its permission prompts, and warns that people stop paying attention. Debian’s experience with X11 points the same way: a limit that breaks people’s work gets switched off. Anthropic also [says](https://anthropic.com/engineering/claude-code-sandboxing) sandboxing cut permission prompts by 84% in its internal use. Both are vendor figures.
+
+Token formats for single actions are being drafted. [Attenuating Agent Tokens](https://datatracker.ietf.org/doc/draft-niyikiza-oauth-attenuating-agent-tokens/), an individual IETF draft, ties a token to named tools and argument values. Its June version says plainly that such tokens don’t restrict which allowed calls an agent chooses to make.
+
+## What I Would Do First
+
+Start by asking whether the tool has to listen on a port at all. If the agent and the tool share a machine, it usually doesn’t, and [MCP’s own guidance](https://modelcontextprotocol.io/docs/latest/tutorials/security/security_best_practices) recommends stdio. After that, I put the sandbox before the approval because it still works when nobody is watching. It has to be enforced from outside the agent, for example by a container, a virtual machine or a separate account. A sandbox the agent can step out of doesn’t count.
+
+<figure class="fig-card">
+  <img src="/images/posts/ai-agents-confused-deputies/fig4-what-to-do-first.svg" alt="Decision flow in five steps: do not listen, or require a login, then narrow tools, a sandbox, and approval for what cannot be undone." />
+  <figcaption><span class="fig-num">Figure 4.</span> What I would do first, as a decision flow: control who can connect, limit what runs, then ask for approval.</figcaption>
+</figure>
+
+## Is This a Confused Deputy, or Just a Bad Default?
+
+The obvious objection is that this is an ordinary bad default. ByteDance changed one line, the safe mode was there all along, and a security review should have caught it. On that view, calling it an agent problem gives it too much credit.
+
+I agree about the bug. A stranger calling an open server is a missing login, not a confused deputy. The deputy problem is what remains after you add the login. It isn’t new to say that [an agent with a valid identity is a confused deputy](https://www.permit.io/blog/confused-deputy-problem-ai-agents-mcp), or that MCP servers [repeat old API mistakes](https://infosecwriteups.com/mcp-servers-are-the-new-apis-and-were-making-the-same-security-mistakes-4c7b18df3b12). Some agent tools have already learned the first half. MCP Inspector had [a flaw like this one](https://cve.circl.lu/vuln/CVE-2025-49596) in 2025 and now requires a token created at each launch. Claude Code’s editor extension had [another](https://securitylabs.datadoghq.com/articles/claude-mcp-cve-2025-52882/) and now checks a token kept in a local file.
+
+What worries me is where the repair stops. If agent tools copy Jupyter faithfully, they’ll copy the login that is on and the limits that are off. If they copy Redis, they may not even get the login. Even careful tools leave some limits optional. Claude Code checks permissions before it runs a command, but its shell sandbox is [off until you turn it on](https://code.claude.com/docs/en/sandboxing), and the documentation warns that it isn’t a security boundary.
+
+## The Question to Ask
+
+Who is calling, and what is the worst thing this caller can make happen? Older tools could mostly stop after the first question. A tool that an agent can call has to answer both.
+
+## References
+
+Status as of December 31, 2026.
+
+- [UI-TARS](https://github.com/bytedance/UI-TARS), ByteDance’s repository for the agent model, archived November 9, 2026. The separate UI-TARS-desktop repository, which held the tool servers, returned “page not found” on December 31, 2026.
+- [UI-TARS CVE-2026-81735](https://pluto.security/blog/cvss-10-in-bytedance/), Pluto Security. Vendor research, December 28, 2026, written before the npm release.
+- [UI-TARS follow-up](https://phoenix.security/ui-tars-rce-cve-2026-81735/), Phoenix Security. Vendor analysis, updated December 31, 2026.
+- npm packages mcp-http-server 1.2.4 and 1.2.5, and @agent-infra/mcp-server-commands 1.2.29 and 1.2.30. Published code, compared directly.
+- [Docker security](https://docs.docker.com/engine/security/), official documentation, and [Docker changelog](https://github.com/moby/moby/blob/v0.6.0/CHANGELOG.md), from the project’s own repository. Version 0.5.2 is dated August 8, 2013.
+- [A few things about Redis security](https://www.antirez.com/news/96), Salvatore Sanfilippo, November 2015, with the [Redis security](https://redis.io/docs/latest/operate/oss_and_stack/management/security/) and [ACL](https://redis.io/docs/latest/operate/oss_and_stack/management/security/acl/) documentation.
+- [Jupyter Notebook 4.x security](https://jupyter-notebook.readthedocs.io/en/4.x/security.html) and [Jupyter Server security](https://jupyter-server.readthedocs.io/en/stable/operators/security.html). Official documentation.
+- [Xsecurity manual](https://man.archlinux.org/man/Xsecurity.7.en) and [Debian’s OpenSSH notes](https://metadata.security.debian.org/changelogs/main/o/openssh/stable_README.Debian).
+- [The Confused Deputy](https://css.csail.mit.edu/6.566/2011/readings/confused-deputy.html), Norm Hardy, 1988.
+- [MCP security best practices](https://modelcontextprotocol.io/docs/latest/tutorials/security/security_best_practices), official guidance, and [MCP Inspector security](https://modelcontextprotocol.io/docs/draft/tools/inspector/security.md), draft documentation.
+- [CVE-2025-49596](https://cve.circl.lu/vuln/CVE-2025-49596), MCP Inspector, and [CVE-2025-52882](https://securitylabs.datadoghq.com/articles/claude-mcp-cve-2025-52882/), Claude Code extensions. Both made public in June 2025 and fixed.
+- [CVE-2026-77318](https://app.opencve.io/cve/CVE-2026-77318) and [the later fixes](https://hol.org/blog/cve-2026-137189-jupyter-mcp-server), Jupyter MCP Server.
+- [Just-in-time access for agents](https://www.alpacax.com/blog/jit-access-control-is-for-humans-what-should-we-have-for-ai-agents/), AlpacaX, July 2026, and [confused deputies in MCP](https://www.permit.io/blog/confused-deputy-problem-ai-agents-mcp), Permit.io, November 2026. Vendor posts.
+- [MCP Servers Are the New APIs](https://infosecwriteups.com/mcp-servers-are-the-new-apis-and-were-making-the-same-security-mistakes-4c7b18df3b12), Pavan Paidy, April 2026.
+- [Claude Code auto mode](https://anthropic.com/engineering/claude-code-auto-mode) and [sandboxing](https://anthropic.com/engineering/claude-code-sandboxing), vendor claims, and the [sandbox documentation](https://code.claude.com/docs/en/sandboxing), Anthropic.
+- [Attenuating Agent Tokens](https://datatracker.ietf.org/doc/draft-niyikiza-oauth-attenuating-agent-tokens/). Individual IETF draft, version 02, October 2026. The limit described above is from [version 01](https://www.ietf.org/archive/id/draft-niyikiza-oauth-attenuating-agent-tokens-01.html), June 2026.
+
+<div class="post-endnote">
+  Everything here is my own. None of my current or prior employers is responsible for, or has any ownership of, this content. I used an AI collaborator for research, drafting and the SVG figures. The diagrams, and the content of this post, are free to reuse with attribution.
+</div>

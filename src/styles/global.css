@@ -432,6 +432,52 @@ a:hover {
   color: #1a1a1a;
 }
 
+/* Data tables in posts: wrap a Markdown table in <div class="table-scroll">.
+   Uses the site color tokens, so it follows light and dark mode. */
+.prose .table-scroll {
+  overflow-x: auto;
+  margin: 2.25rem 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg);
+}
+.prose .table-scroll table {
+  width: 100%;
+  min-width: 36rem;
+  margin: 0;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.prose .table-scroll th,
+.prose .table-scroll td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--color-border);
+}
+.prose .table-scroll th {
+  background: var(--color-accent-muted);
+  color: var(--color-text);
+  font-weight: 600;
+  line-height: 1.35;
+  vertical-align: bottom;
+  border-bottom: 2px solid var(--color-accent);
+}
+.prose .table-scroll td {
+  color: var(--color-text-muted);
+}
+.prose .table-scroll td:first-child {
+  color: var(--color-text);
+  font-weight: 600;
+}
+.prose .table-scroll tbody tr:last-child td {
+  border-bottom: none;
+}
+.prose .table-scroll tbody tr:hover td {
+  background: var(--color-surface);
+}
+
 /* Blog post title — display serif tuned for multi-line headlines.
    text-wrap:balance (set via the utility) evens the line breaks; the
    rest tightens leading/tracking so stacked lines read as one unit. */

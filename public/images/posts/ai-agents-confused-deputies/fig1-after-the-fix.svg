@@ -1,0 +1,29 @@
+<svg viewBox="12 60 736 304" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="After the fix, another machine is blocked, but a web page or an extension in your own browser can still run commands on the UI-TARS server.">
+<style>
+  .svg-label{font-family:'Inter','Optima','Gill Sans',sans-serif;}
+</style>
+  <defs>
+    <marker id="m-7c2d2d" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 Z" fill="#7c2d2d"/></marker>
+  </defs>
+  <rect x="232" y="72" width="504" height="280" rx="9" fill="none" stroke="#cfcabb" stroke-width="1.2"/>
+  <text x="248" y="96" class="svg-label" font-size="13" fill="#1a1a1a" font-weight="600">Your computer</text>
+  <rect x="24" y="112" width="160" height="56" rx="9" fill="#fff" stroke="#cfcabb" stroke-width="1.2"/>
+  <text x="104" y="136" class="svg-label" font-size="13" fill="#1a1a1a" font-weight="600" text-anchor="middle">Another machine</text>
+  <text x="104" y="154" class="svg-label" font-size="11.5" fill="#6b6b6b" text-anchor="middle">on the network</text>
+  <path d="M184 140H222M225 133L239 147M239 133L225 147" fill="none" stroke="#2f5d3a" stroke-width="2"/>
+  <text x="256" y="144" class="svg-label" font-size="13" fill="#2f5d3a" font-weight="600">Blocked once you update to 1.2.30</text>
+  <rect x="256" y="176" width="232" height="160" rx="9" fill="#f7f4ec" stroke="#cfcabb" stroke-width="1.2"/>
+  <text x="272" y="198" class="svg-label" font-size="13" fill="#1a1a1a" font-weight="600">Your browser</text>
+  <rect x="272" y="208" width="200" height="52" rx="9" fill="#fff" stroke="#cfcabb" stroke-width="1.2"/>
+  <text x="372" y="230" class="svg-label" font-size="13" fill="#1a1a1a" font-weight="600" text-anchor="middle">A web page</text>
+  <text x="372" y="248" class="svg-label" font-size="11.5" fill="#6b6b6b" text-anchor="middle">from your private network</text>
+  <rect x="272" y="272" width="200" height="52" rx="9" fill="#fff" stroke="#cfcabb" stroke-width="1.2"/>
+  <text x="372" y="294" class="svg-label" font-size="13" fill="#1a1a1a" font-weight="600" text-anchor="middle">An extension</text>
+  <text x="372" y="312" class="svg-label" font-size="11.5" fill="#6b6b6b" text-anchor="middle">allowed to reach localhost</text>
+  <path d="M472 234H558" fill="none" stroke="#7c2d2d" stroke-width="1.8" marker-end="url(#m-7c2d2d)"/>
+  <path d="M472 298H558" fill="none" stroke="#7c2d2d" stroke-width="1.8" marker-end="url(#m-7c2d2d)"/>
+  <rect x="560" y="208" width="152" height="116" rx="9" fill="#faf2f2" stroke="#7c2d2d" stroke-width="1.2"/>
+  <text x="636" y="244" class="svg-label" font-size="13" fill="#7c2d2d" font-weight="600" text-anchor="middle">UI-TARS server</text>
+  <text x="636" y="268" class="svg-label" font-size="11.5" fill="#6b6b6b" text-anchor="middle">no login</text>
+  <text x="636" y="292" class="svg-label" font-size="13" fill="#1a1a1a" text-anchor="middle">runs the command</text>
+</svg>
